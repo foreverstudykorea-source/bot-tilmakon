@@ -1,4 +1,7 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TilMakon</title>
+<script>window.addEventListener("error", e => { document.getElementById("view").textContent = `JS ERROR: ${e.message} @ ${e.lineno}:${e.colno}`; });</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -422,6 +425,21 @@ button.bubble { font-family: inherit; cursor: pointer; }
 .trace-box .ghost { position: absolute; inset: 0; display: grid; place-items: center; font-size: 190px; line-height: 1; color: var(--line); pointer-events: none; user-select: none; }
 .trace-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .trace-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.phase { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.review-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.review-card .b3 { grid-column: 1 / -1; }
+.review-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--soft); color: var(--accent); }
+.review-icon svg { width: 28px; height: 28px; }
+.review-card strong { display: block; font-family: var(--f-display); font-size: 16px; }
+.review-card p { margin: 3px 0 0; }
+.mastery { display: block; width: 44px; height: 5px; margin-top: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.mastery i { display: block; height: 100%; border-radius: inherit; background: var(--good); }
+.mastery-grid { display: grid; gap: 12px; }
+.mastery-row { display: grid; grid-template-columns: 94px minmax(0, 1fr) 34px; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+.mastery-row .bar { height: 8px; }
+.mastery-row .bar i { background: var(--mc); }
+.weak-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.weak-list button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 7px 11px; font-weight: 700; }
 .langcards.small .langcard { min-height: 110px; }
 
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 70; background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700; max-width: calc(100% - 32px); text-align: center; animation: rise .25s both; box-shadow: var(--shadow); }
@@ -524,9 +542,10 @@ const DATA = {
         ["죄송합니다","joesonghamnida","Kechirasiz"],["안녕히 가세요","annyeonghi gaseyo","Xayr (ketayotganga)"],
         ["만나서 반갑습니다","mannaseo bangapseumnida","Tanishganimdan xursandman"],["괜찮아요","gwaenchanayo","Hechqisi yoʻq"]
       ]},
-      { title: "Sonlar", desc: "Birdan oʻngacha sanash", icon: "일", words: [
+      { title: "Sonlar", desc: "1 dan 10 gacha · Sino-koreys sonlari", icon: "일", words: [
         ["일","il","Bir (1)"],["이","i","Ikki (2)"],["삼","sam","Uch (3)"],["사","sa","Toʻrt (4)"],
-        ["오","o","Besh (5)"],["육","yuk","Olti (6)"],["칠","chil","Yetti (7)"],["십","sip","Oʻn (10)"]
+        ["오","o","Besh (5)"],["육","yuk","Olti (6)"],["칠","chil","Yetti (7)"],["팔","pal","Sakkiz (8)"],
+        ["구","gu","Toʻqqiz (9)"],["십","sip","Oʻn (10)"]
       ]},
       { title: "Oila", desc: "Oila aʼzolarini atash", icon: "가족", words: [
         ["가족","gajok","Oila"],["어머니","eomeoni","Ona"],["아버지","abeoji","Ota"],["할머니","halmeoni","Buvi"],
@@ -558,9 +577,10 @@ const DATA = {
         ["السَّلَامُ عَلَيْكُمْ","as-salāmu ʻalaykum","Assalomu alaykum"],["شُكْرًا","shukran","Rahmat"],["نَعَمْ","naʻam","Ha"],["لَا","lā","Yoʻq"],
         ["مِنْ فَضْلِكَ","min faḍlika","Iltimos"],["مَعَ السَّلَامَةِ","maʻa as-salāma","Xayr"],["أَهْلًا وَسَهْلًا","ahlan wa sahlan","Xush kelibsiz"],["صَبَاحُ الْخَيْرِ","ṣabāḥ al-khayr","Xayrli tong"]
       ]},
-      { title: "Sonlar", desc: "Birdan oʻngacha sanash", icon: "١٢٣", words: [
+      { title: "Sonlar", desc: "1 dan 10 gacha sanash", icon: "١٢٣", words: [
         ["وَاحِد","wāḥid","Bir (1)"],["اِثْنَان","ithnān","Ikki (2)"],["ثَلَاثَة","thalātha","Uch (3)"],["أَرْبَعَة","arbaʻa","Toʻrt (4)"],
-        ["خَمْسَة","khamsa","Besh (5)"],["سِتَّة","sitta","Olti (6)"],["سَبْعَة","sabʻa","Yetti (7)"],["عَشَرَة","ʻashara","Oʻn (10)"]
+        ["خَمْسَة","khamsa","Besh (5)"],["سِتَّة","sitta","Olti (6)"],["سَبْعَة","sabʻa","Yetti (7)"],["ثَمَانِيَة","thamāniya","Sakkiz (8)"],
+        ["تِسْعَة","tisʻa","Toʻqqiz (9)"],["عَشَرَة","ʻashara","Oʻn (10)"]
       ]},
       { title: "Oila", desc: "Oila aʼzolarini atash", icon: "عائلة", words: [
         ["عَائِلَة","ʻāʼila","Oila"],["أُمّ","umm","Ona"],["أَب","ab","Ota"],["جَدَّة","jadda","Buvi"],
@@ -583,6 +603,13 @@ const PRAISE = ["Barakalla!", "Zoʻr!", "Ajoyib!", "Aynan shunday!", "Juda yaxsh
    Uzbek text on the page is translated after each render: whole text first, then long phrases inside text, then number patterns. */
 const EN_UI = {
   "Yoʻl": "Path", "Alifbo": "Alphabet", "Reyting": "Leaderboard", "Profil": "Profile", "Boʻlimlar": "Sections",
+  "Qisqa takror": "Quick review", "Yangi material": "New material", "Boshqariladigan mashq": "Guided practice", "Mustahkamlash": "Checkpoint",
+  "Kunlik takrorlash": "Daily review", "Oldindan mashq": "Practice ahead", "Takrorlash tugadi!": "Review complete!", "Dars maqsadi:": "Lesson objective:",
+  "Xotira mustahkamlandi. Keyingi takror rejasi yangilandi.": "Memory strengthened. Your review schedule has been updated.",
+  "Oʻzlashtirish": "Mastery", "Soʻz va harflar darajasi": "Word and letter levels", "Kuchaytirish kerak": "Needs practice",
+  "Yangi": "New", "Tanish": "Familiar", "Oʻrganilmoqda": "Learning", "Yaxshi": "Good", "Mustahkam": "Strong",
+  "takrorlash": "reviews", "umumiy oʻzlashtirish": "overall mastery", "Avval birinchi darsni tugating": "Finish your first lesson first",
+  "Birinchi darsdan soʻng shu yerda chiqadi": "Available after your first lesson", "Hammasi esda! Oldindan mashq qilishingiz mumkin.": "All reviewed! You can practice ahead.",
   "Tilni almashtirish": "Switch language", "Koreys tili": "Korean", "Arab tili": "Arabic", "Koreys": "Korean", "Arab": "Arabic",
   "Interfeys tili": "Interface language", "Oʻzbekcha": "Uzbek", "Demo versiya": "Demo version",
   "Bugungi maqsad": "Today's goal", "Keyingi bosqich": "Next stage", "Kunlik seriya": "Daily streak", "Jami XP": "Total XP",
@@ -669,6 +696,12 @@ const EN_RX = [
   [/(\d+)-dars\b/g, "Lesson $1"], [/(\d+)-boʻlim\b/g, "Unit $1"], [/(\d+) \/ (\d+) dars\b/g, "$1 / $2 lessons"],
   [/(\d+) ta harf\b/g, "$1 letters"], [/(\d+) ta soʻz\b/g, "$1 words"], [/(\d+) kun\b/g, "$1 days"], [/~3 daqiqa/g, "~3 min"],
   [/\+(\d+) XP gacha/g, "up to +$1 XP"], [/Hafta tugashiga (\d+) kun qoldi\./g, "$1 days left in the week."],
+  [/(\d+) ta soʻz yoki harf takrorlashga tayyor/g, "$1 words or letters ready to review"],
+  [/Keyingi takror: (\d+) kundan keyin/g, "Next review: in $1 days"], [/Keyingi takror: (\d+) soatdan keyin/g, "Next review: in $1 hours"],
+  [/(\d+) daqiqadan keyin yana takrorlash mumkin/g, "Review again in $1 minutes"],
+  [/(\d+) ta harfni tanish va mustaqil eslab qolish/g, "Recognize and independently recall $1 letters"],
+  [/(\d+) ta soʻzni tanish va mustaqil eslab qolish/g, "Recognize and independently recall $1 words"],
+  [/Umumiy oʻzlashtirish: (\d+)%/g, "Overall mastery: $1%"],
   [/Xush kelibsiz(,[^!]*)?! Birinchi darsni bosing\./g, "Welcome$1! Tap your first lesson."],
   [/Koreys tili ovozi bu qurilmada yoʻq\. Yozilishi pastda koʻrsatilgan/g, "Korean voice isn't available on this device. The spelling is shown below"],
   [/Arab tili ovozi bu qurilmada yoʻq\. Yozilishi pastda koʻrsatilgan/g, "Arabic voice isn't available on this device. The spelling is shown below"],
@@ -756,18 +789,20 @@ const letterItem = x => ({ w: x[0], m: x[1], t: x[2], ex: x[3], note: x[4] || ""
 const wordItem = x => ({ w: x[0], t: x[1], m: x[2] });
 function makeCourse(lang) {
   const d = DATA[lang], units = [];
+  const chunks = items => Array.from({ length: Math.ceil(items.length / 4) }, (_, i) => items.slice(i * 4, i * 4 + 4));
   if (lang === "ko") {
     const con = d.alphabet[0].items.map(letterItem), vow = d.alphabet[1].items.map(letterItem);
-    units.push({ title: "Hangul unlilari", desc: "10 ta asosiy unli tovush", glyph: "ㅏ", lessons: [vow.slice(0, 5), vow.slice(5)] });
-    units.push({ title: "Hangul undoshlari", desc: "14 ta undosh va boʻgʻin yasash", glyph: "ㄱ", lessons: [con.slice(0, 5), con.slice(5, 10), con.slice(10)] });
+    units.push({ title: "Hangul unlilari", desc: "10 ta asosiy unli tovush", glyph: "ㅏ", lessons: chunks(vow) });
+    units.push({ title: "Hangul undoshlari", desc: "14 ta undosh va boʻgʻin yasash", glyph: "ㄱ", lessons: chunks(con) });
   } else {
     const ls = d.alphabet[0].items.map(letterItem);
-    units.push({ title: "Harflar · 1-qism", desc: "Alif (ا) dan Sod (ص) gacha", glyph: "ب", lessons: [ls.slice(0, 5), ls.slice(5, 10), ls.slice(10, 14)] });
-    units.push({ title: "Harflar · 2-qism", desc: "Zod (ض) dan Yo (ي) gacha", glyph: "ع", lessons: [ls.slice(14, 19), ls.slice(19, 24), ls.slice(24)] });
+    units.push({ title: "Harflar · 1-qism", desc: "Alif (ا) dan Sod (ص) gacha", glyph: "ب", lessons: chunks(ls.slice(0, 14)) });
+    units.push({ title: "Harflar · 2-qism", desc: "Zod (ض) dan Yo (ي) gacha", glyph: "ع", lessons: chunks(ls.slice(14)) });
   }
-  d.topics.forEach(t => { const ws = t.words.map(wordItem); units.push({ title: t.title, desc: t.desc, glyph: t.icon, lessons: [ws.slice(0, 4), ws.slice(4)] }); });
+  d.topics.forEach(t => units.push({ title: t.title, desc: t.desc, glyph: t.icon, lessons: chunks(t.words.map(wordItem)) }));
   return units.map((u, ui) => ({ ...u, id: "u" + ui, color: UNIT_COLORS[lang][ui % 6],
-    lessons: u.lessons.map((items, li) => ({ id: `u${ui}l${li}`, unit: ui, title: `${li + 1}-dars`, items, letters: !!items[0].letter })) }));
+    lessons: u.lessons.map((items, li) => ({ id: `u${ui}l${li}`, unit: ui, title: `${li + 1}-dars`, items, letters: !!items[0].letter,
+      stage: ui < 2 ? "Alifbo" : "Soʻz boyligi", objective: `${items.length} ta ${items[0].letter ? "harf" : "soʻz"}ni tanish va mustaqil eslab qolish` })) }));
 }
 /* ---------- Example word for each letter: [word, transliteration, meaning] ---------- */
 const EX = {
@@ -885,15 +920,75 @@ const COURSE = { ko: makeCourse("ko"), ar: makeCourse("ar") };
    STATE (saved per device)
    ========================================================= */
 const STORE_KEY = "tilmakon-v2";
+const REVIEW_DAYS = [0, 1, 3, 7, 14, 30];
 function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function loadState() {
   const base = { onboarded: false, name: "", lang: "ko", goal: 20, sound: true, demoOpen: false, premium: false, ui: "uz", xp: 0, streak: 0, lastDay: null, dayXp: 0,
-    lessons: 0, perfect: 0, done: { ko: {}, ar: {} }, known: { ko: {}, ar: {} } };
-  try { const raw = JSON.parse(localStorage.getItem(STORE_KEY)); if (raw) return Object.assign(base, raw); } catch (e) {}
+    courseVersion: 3, lessons: 0, reviews: 0, perfect: 0, done: { ko: {}, ar: {} }, known: { ko: {}, ar: {} }, skills: { ko: {}, ar: {} } };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (raw) {
+      const state = Object.assign(base, raw);
+      for (const lang of ["ko", "ar"]) {
+        state.done[lang] = Object.assign({}, raw.done && raw.done[lang]);
+        state.known[lang] = Object.assign({}, raw.known && raw.known[lang]);
+        state.skills[lang] = Object.assign({}, raw.skills && raw.skills[lang]);
+        for (const w of Object.keys(state.known[lang])) {
+          if (!state.skills[lang][w]) state.skills[lang][w] = { level: 1, correct: 0, wrong: 0, due: Date.now(), lapses: 0 };
+        }
+      }
+      if (raw.courseVersion !== 3) {
+        for (const lang of ["ko", "ar"]) {
+          state.done[lang] = {};
+          COURSE[lang].flatMap(u => u.lessons).forEach(lesson => {
+            if (lesson.items.every(it => state.known[lang][it.w])) state.done[lang][lesson.id] = 1;
+          });
+        }
+      }
+      state.courseVersion = 3;
+      return state;
+    }
+  } catch (e) {}
   return base;
 }
 let S = loadState();
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function skillOf(item, lang = S.lang) {
+  const w = typeof item === "string" ? item : item.w;
+  return S.skills[lang][w] || { level: 0, correct: 0, wrong: 0, due: 0, lapses: 0 };
+}
+function courseItems(lang = S.lang) {
+  const seen = new Set(), items = [];
+  COURSE[lang].flatMap(u => u.lessons).flatMap(l => l.items).forEach(it => {
+    if (!seen.has(it.w)) { seen.add(it.w); items.push(it); }
+  });
+  return items;
+}
+function reviewItems(limit = 8, force = false) {
+  const now = Date.now();
+  const learned = courseItems().filter(it => skillOf(it).level > 0);
+  const sorted = learned.sort((a, b) => {
+    const sa = skillOf(a), sb = skillOf(b);
+    return Number(sa.due > now) - Number(sb.due > now) || sa.due - sb.due || sa.level - sb.level || sb.wrong - sa.wrong;
+  });
+  const due = sorted.filter(it => skillOf(it).due <= now);
+  return (force ? sorted : due).slice(0, limit);
+}
+function dueCount() { return reviewItems(courseItems().length).length; }
+function averageMastery(lang = S.lang) {
+  const learned = courseItems(lang).filter(it => skillOf(it, lang).level > 0);
+  if (!learned.length) return 0;
+  return Math.round(learned.reduce((sum, it) => sum + skillOf(it, lang).level, 0) / (learned.length * 5) * 100);
+}
+function nextReviewText() {
+  const learned = courseItems().filter(it => skillOf(it).level > 0);
+  if (!learned.length) return "Birinchi darsdan soʻng shu yerda chiqadi";
+  const next = Math.min(...learned.map(it => skillOf(it).due));
+  const mins = Math.max(0, Math.ceil((next - Date.now()) / 60000));
+  if (mins <= 60) return `${mins || 1} daqiqadan keyin yana takrorlash mumkin`;
+  if (mins < 1440) return `Keyingi takror: ${Math.ceil(mins / 60)} soatdan keyin`;
+  return `Keyingi takror: ${Math.ceil(mins / 1440)} kundan keyin`;
+}
 function touchDay() {
   const t = dayKey(new Date());
   if (S.lastDay === t) return false;
@@ -1005,7 +1100,9 @@ function confetti() {
 /* =========================================================
    LESSON ENGINE
    ========================================================= */
-function poolFor(lesson) { return allLessons().filter(l => l.letters === lesson.letters).flatMap(l => l.items); }
+function poolFor(lesson) {
+  return lesson.review ? courseItems().filter(it => !!it.letter === lesson.letters) : allLessons().filter(l => l.letters === lesson.letters).flatMap(l => l.items);
+}
 function pickOpts(item, pool, key) {
   const uniq = [];
   for (const o of shuffle(pool)) {
@@ -1032,34 +1129,57 @@ function buildable(item, pool) {
   }
   return { target, tiles: shuffle([...target, ...extra]).map((ch, id) => ({ ch, id })) };
 }
+const PHASES = { review: "Qisqa takror", learn: "Yangi material", practice: "Boshqariladigan mashq", checkpoint: "Mustahkamlash" };
 function makeSteps(lesson) {
   const it = lesson.items, pool = poolFor(lesson), steps = [];
-  for (let i = 0; i < it.length; i += 2) {
-    const pair = it.slice(i, i + 2);
-    pair.forEach(x => steps.push({ type: "intro", item: x }));
-    shuffle(pair).forEach(x => steps.push({ type: "choose", item: x, opts: pickOpts(x, pool, "m") }));
-    pair.forEach(x => steps.push(canHear(x)
-      ? { type: "hear", item: x, opts: hearOpts(x, pool) }
-      : { type: "listen", item: x, opts: pickOpts(x, pool, "w") }));
+  const choose = (x, phase, reverse = false) => ({ type: "choose", phase, reverse, item: x, opts: pickOpts(x, pool, reverse ? "w" : "m") });
+  const listen = (x, phase) => canHear(x)
+    ? { type: "hear", phase, item: x, opts: hearOpts(x, pool) }
+    : { type: "listen", phase, item: x, opts: pickOpts(x, pool, "w") };
+  if (!lesson.review) {
+    const current = new Set(it.map(x => x.w));
+    reviewItems(courseItems().length).filter(x => !current.has(x.w) && !!x.letter === lesson.letters).slice(0, 2).forEach(x => steps.push(choose(x, "review", true)));
+    it.forEach(x => {
+      steps.push({ type: "intro", phase: "learn", item: x });
+      steps.push(choose(x, "learn"));
+    });
+    it.forEach(x => steps.push(listen(x, "practice")));
+  } else {
+    shuffle(it).forEach((x, i) => steps.push(i % 2 ? listen(x, "practice") : choose(x, "practice", true)));
   }
-  steps.push({ type: "match", items: shuffle(it).slice(0, 5) });
-  const tail = [];
-  shuffle(it).slice(0, 2).forEach(x => tail.push({ type: "listen", item: x, opts: pickOpts(x, pool, "w") }));
+  if (it.length > 1) steps.push({ type: "match", phase: "practice", items: shuffle(it).slice(0, 5) });
+  const checkpoint = [];
   let builds = 0;
-  shuffle(it).forEach(x => { if (builds < 2) { const b = buildable(x, pool); if (b) { tail.push({ type: "build", item: x, ...b }); builds++; } } });
-  tail.push({ type: "choose", reverse: true, item: pick(it), opts: null });
-  tail[tail.length - 1].opts = pickOpts(tail[tail.length - 1].item, pool, "w");
-  return steps.concat(shuffle(tail));
+  shuffle(it).forEach(x => {
+    if (builds < 2) {
+      const b = buildable(x, pool);
+      if (b) { checkpoint.push({ type: "build", phase: "checkpoint", item: x, ...b }); builds++; }
+    }
+  });
+  shuffle(it).slice(0, lesson.review ? 4 : it.length).forEach(x => checkpoint.push(choose(x, "checkpoint", true)));
+  return steps.concat(checkpoint);
 }
 
 let LS = null;
-function startLesson(id) {
-  const lesson = allLessons().find(l => l.id === id);
-  if (isPremiumLocked(lesson)) { paywallSheet(); return; }
-  LS = { lesson, steps: makeSteps(lesson), i: 0, hearts: 5, mistakes: 0, answered: 0, start: Date.now(), sel: null, placed: [], mDone: [], mSel: null, checked: null, confirmExit: false };
+function startSession(lesson) {
+  LS = { lesson, steps: makeSteps(lesson), i: 0, hearts: 5, mistakes: 0, answered: 0, results: {}, start: Date.now(), sel: null, placed: [], mDone: [], mSel: null, checked: null, confirmExit: false };
   closeSheet();
   const el = document.getElementById("lesson"); el.hidden = false;
   renderLesson();
+}
+function startLesson(id) {
+  const lesson = allLessons().find(l => l.id === id);
+  if (!lesson) return;
+  if (isPremiumLocked(lesson)) { paywallSheet(); return; }
+  startSession(lesson);
+}
+function startReview(focus) {
+  let candidates = reviewItems(courseItems().length, true);
+  if (focus) candidates = courseItems().filter(it => it.w === focus);
+  if (!candidates.length) { toast("Avval birinchi darsni tugating"); return; }
+  const letters = !!candidates[0].letter;
+  const items = candidates.filter(it => !!it.letter === letters).slice(0, 6);
+  startSession({ id: `review-${S.lang}`, unit: -1, title: "Kunlik takrorlash", items, letters, review: true });
 }
 const step = () => LS.steps[LS.i];
 
@@ -1079,7 +1199,7 @@ function renderLessonRaw() {
       <div class="bar"><i style="width:${progress}%"></i></div>
       <span class="hearts" id="hearts">${I.heart}${LS.hearts}</span>
     </div>
-    <div class="ls-body">${stepHtml(st)}</div>
+    <div class="ls-body"><span class="phase">${PHASES[st.phase] || ""}</span>${stepHtml(st)}</div>
     ${footHtml(st)}
     ${LS.confirmExit ? exitConfirmHtml() : ""}
   </div>`;
@@ -1189,16 +1309,37 @@ function check() {
   }
   grade(ok, st);
 }
+function recordResult(it, ok, mode) {
+  if (!it) return;
+  const r = LS.results[it.w] || (LS.results[it.w] = { item: it, correct: 0, wrong: 0, modes: {} });
+  r[ok ? "correct" : "wrong"]++;
+  r.modes[mode] = (r.modes[mode] || 0) + 1;
+}
+function commitSkills() {
+  const now = Date.now();
+  Object.values(LS.results).forEach(r => {
+    const old = skillOf(r.item);
+    let level;
+    if (!r.correct) level = Math.max(0, old.level - 1);
+    else if (r.wrong) level = Math.max(1, old.level);
+    else level = Math.min(5, Math.max(1, old.level + 1));
+    const delay = r.wrong ? 10 * 60000 : REVIEW_DAYS[level] * 86400000;
+    S.skills[S.lang][r.item.w] = {
+      level, correct: old.correct + r.correct, wrong: old.wrong + r.wrong,
+      due: now + delay, lapses: old.lapses + (r.wrong ? 1 : 0), last: now
+    };
+    if (r.correct || level > 0) S.known[S.lang][r.item.w] = 1;
+  });
+}
 function grade(ok, st) {
   LS.answered++;
+  recordResult(st.item, ok, st.type);
   if (!ok) {
     LS.mistakes++; LS.hearts--;
-    if (!st.retry) {
-      const copy = { ...st, retry: true };
-      if (copy.opts) copy.opts = shuffle(copy.opts);
-      if (copy.tiles) copy.tiles = shuffle(copy.tiles.map(t => t.ch)).map((ch, id) => ({ ch, id }));
-      LS.steps.push(copy);
-    }
+    const copy = { ...st, retry: true };
+    if (copy.opts) copy.opts = shuffle(copy.opts);
+    if (copy.tiles) copy.tiles = shuffle(copy.tiles.map(t => t.ch)).map((ch, id) => ({ ch, id }));
+    LS.steps.push(copy);
   }
   LS.checked = { ok, praise: pick(PRAISE) };
   sfx(ok ? "good" : "bad");
@@ -1215,27 +1356,32 @@ function nextStep() {
   if (st.type === "intro" || st.type === "listen" || st.type === "hear") setTimeout(() => speak(st.type === "hear" ? exWordOf(st.item) : sayOf(st.item)), 250);
 }
 function finishLesson() {
-  const id = LS.lesson.id, acc = LS.answered ? Math.max(0, Math.round((LS.answered - LS.mistakes) / LS.answered * 100)) : 100;
+  const id = LS.lesson.id, review = !!LS.lesson.review;
+  const acc = LS.answered ? Math.max(0, Math.round((LS.answered - LS.mistakes) / LS.answered * 100)) : 100;
   const stars = acc >= 95 ? 3 : acc >= 75 ? 2 : 1;
-  const firstTime = !S.done[S.lang][id];
-  const xp = firstTime ? 10 + (LS.mistakes === 0 ? 5 : 0) : 5;
+  const firstTime = !review && !S.done[S.lang][id];
+  const xp = review ? (LS.mistakes === 0 ? 10 : 5) : firstTime ? 10 + (LS.mistakes === 0 ? 5 : 0) : 5;
   const newDay = touchDay();
-  S.xp += xp; S.dayXp += xp; S.lessons++;
-  if (LS.mistakes === 0) S.perfect++;
-  S.done[S.lang][id] = Math.max(stars, S.done[S.lang][id] || 0);
-  LS.lesson.items.forEach(x => { S.known[S.lang][x.w] = 1; });
+  commitSkills();
+  S.xp += xp; S.dayXp += xp;
+  if (review) S.reviews++;
+  else {
+    S.lessons++;
+    if (LS.mistakes === 0) S.perfect++;
+    S.done[S.lang][id] = Math.max(stars, S.done[S.lang][id] || 0);
+  }
   save();
   const secs = Math.round((Date.now() - LS.start) / 1000);
-  LS.finished = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, stars, newDay };
+  LS.finished = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, stars, newDay, review };
   renderLesson(); sfx("done"); setTimeout(confetti, 200);
 }
 function finishHtml() {
   const f = LS.finished;
   return `<div class="finish">
     <div class="cat-row">${catHtml(f.acc === 100 ? "happy" : "idle", f.acc === 100 ? "Barakalla!" : "")}</div>
-    <h2>Dars tugadi!</h2>
+    <h2>${f.review ? "Takrorlash tugadi!" : "Dars tugadi!"}</h2>
     ${starsHtml(f.stars, "bigstars")}
-    <p class="sub">${f.newDay ? `Kunlik seriya: <b style="color:var(--fire)">${S.streak} kun</b>. Ertaga ham qaytib keling!` : "Ajoyib ish. Shu ruhda davom eting!"}</p>
+    <p class="sub">${f.review ? "Xotira mustahkamlandi. Keyingi takror rejasi yangilandi." : f.newDay ? `Kunlik seriya: <b style="color:var(--fire)">${S.streak} kun</b>. Ertaga ham qaytib keling!` : "Ajoyib ish. Shu ruhda davom eting!"}</p>
     <div class="finstats">
       <div class="fs" style="--c:var(--gold)"><span>XP</span><b>${I.bolt}+${f.xp}</b></div>
       <div class="fs" style="--c:var(--good)"><span>Aniqlik</span><b>${I.target}${f.acc}%</b></div>
@@ -1265,7 +1411,13 @@ function pillsHtml() {
 }
 
 function viewPath() {
-  const dayXp = shownDayXp(), goal = S.goal;
+  const dayXp = shownDayXp(), goal = S.goal, due = dueCount();
+  const hasReview = reviewItems(1, true).length > 0;
+  const reviewCard = hasReview ? `<section class="card review-card">
+    <span class="review-icon">${I.book}</span>
+    <div><strong>Kunlik takrorlash</strong><p class="sub">${due ? `${due} ta soʻz yoki harf takrorlashga tayyor` : nextReviewText()}</p></div>
+    <button class="b3 ${due ? "" : "ghost"}" data-act="review">${due ? "Takrorlash" : "Oldindan mashq"}</button>
+  </section>` : "";
   const cur = currentIndex(); let g = 0;
   const OFF = [0, 46, 70, 46, 0, -46, -70, -46];
   const units = C().map((u, ui) => {
@@ -1299,6 +1451,7 @@ function viewPath() {
     <div><div class="row"><strong style="color:var(--ink)">Bugungi maqsad</strong><span>${Math.min(dayXp, goal)} / ${goal} XP</span></div>
       <div class="bar"><i style="width:${Math.min(100, dayXp / goal * 100)}%"></i></div></div>
   </section>
+  ${reviewCard}
   ${units}
   <section class="card path-end">
     <div class="cat-row">${catHtml(finished ? "happy" : "idle", finished ? "Barakalla!" : "")}</div>
@@ -1317,7 +1470,7 @@ function viewLetters() {
   </section>
   ${d.alphabet.length > 1 ? `<div class="chips" role="group" aria-label="Harf turi">${d.alphabet.map((x, gi) => `<button class="chip" data-act="group" data-v="${gi}" aria-pressed="${gi === g}">${x.group} · ${x.items.length}</button>`).join("")}</div>` : `<div class="sub"><b style="color:var(--ink)">${grp.items.length} ta harf</b> · yashil nuqta — darsda oʻtilgan</div>`}
   <div class="letters">
-    ${grp.items.map((x, xi) => `<button class="letter${S.known[S.lang][x[0]] ? " known" : ""}" data-act="letter" data-v="${g}:${xi}">${fw(x[0])}<small>${esc(x[1])}</small></button>`).join("")}
+    ${grp.items.map((x, xi) => { const level = skillOf(x[0]).level; return `<button class="letter${level ? " known" : ""}" data-act="letter" data-v="${g}:${xi}">${fw(x[0])}<small>${esc(x[1])}</small><span class="mastery" title="Oʻzlashtirish: ${level}/5"><i style="width:${level * 20}%"></i></span></button>`; }).join("")}
   </div>`;
 }
 
@@ -1356,6 +1509,19 @@ function achievements() {
   ];
 }
 
+function masteryHtml() {
+  const learned = courseItems().filter(it => skillOf(it).level > 0);
+  const labels = ["Yangi", "Tanish", "Oʻrganilmoqda", "Yaxshi", "Mustahkam"];
+  const colors = ["--u2", "--u4", "--u3", "--u1", "--u5"];
+  const weak = learned.filter(it => skillOf(it).level < 3).sort((a, b) => skillOf(a).level - skillOf(b).level || skillOf(b).wrong - skillOf(a).wrong).slice(0, 6);
+  return `<section class="card"><h2 class="h2">Soʻz va harflar darajasi</h2><p class="sub">Umumiy oʻzlashtirish: ${averageMastery()}%</p>
+    <div class="mastery-grid" style="margin-top:16px">${labels.map((label, i) => {
+      const n = learned.filter(it => skillOf(it).level === i + 1).length, pct = learned.length ? n / learned.length * 100 : 0;
+      return `<div class="mastery-row"><span>${label}</span><div class="bar"><i style="--mc:var(${colors[i]});width:${pct}%"></i></div><span>${n}</span></div>`;
+    }).join("")}</div>
+    ${weak.length ? `<div style="margin-top:20px"><span class="label">Kuchaytirish kerak</span><div class="weak-list" style="margin-top:9px">${weak.map(it => `<button data-act="reviewItem" data-v="${esc(it.w)}">${fw(it.w)}</button>`).join("")}</div></div>` : ""}
+  </section>`;
+}
 function viewMe() {
   const d = L(), name = S.name || "Oʻquvchi";
   const words = Object.keys(S.known[S.lang]).length;
@@ -1370,7 +1536,10 @@ function viewMe() {
     <div class="st"><span style="color:var(--gold)">${I.bolt}</span><span><b>${S.xp}</b><span>jami XP</span></span></div>
     <div class="st"><span style="color:var(--u1)">${I.star}</span><span><b>${S.lessons}</b><span>tugatilgan dars</span></span></div>
     <div class="st"><span style="color:var(--u5)">${I.book}</span><span><b>${words}</b><span>oʻrganilgan soʻz va harf</span></span></div>
+    <div class="st"><span style="color:var(--u3)">${I.book}</span><span><b>${S.reviews}</b><span>takrorlash</span></span></div>
+    <div class="st"><span style="color:var(--u1)">${I.target}</span><span><b>${averageMastery()}%</b><span>umumiy oʻzlashtirish</span></span></div>
   </section>
+  ${masteryHtml()}
   <section class="ach">
     <h2 class="h2">Yutuqlar</h2>
     ${achievements().map(a => `<div class="ach-row${a.v >= a.max ? "" : " off"}" style="--ac:var(${a.c})"><span class="ic">${a.ic}</span>
@@ -1412,6 +1581,7 @@ function nodeSheet(id) {
     <div class="sh-head"><span class="sh-ic ${L().cls}" style="--uc:var(${open ? u.color : "--lock"})">${open ? esc(u.glyph) : I.lock}</span>
       <div><span class="label">${esc(u.title)}</span><h3>${l.title}${done ? " · " + starsHtml(done) : ""}</h3></div></div>
     <div class="preview">${preview}</div>
+    <p class="sub"><b>Dars maqsadi:</b> ${esc(l.objective)}</p>
     <div class="meta"><span>${I.clock}~3 daqiqa</span><span>${I.target}${l.items.length} ta ${l.letters ? "harf" : "soʻz"}</span><span>${I.bolt}+${done ? 5 : 15} XP gacha</span></div>
     ${open && isPremiumLocked(l) ? `<div class="cat-row">${catHtml("idle", "Bu dars Premium")}</div><button class="b3" data-act="paywall" style="--c:var(--gold)">Premium ochish</button>`
       : open ? `<button class="b3" data-act="start" data-v="${id}" style="--c:var(${u.color})">${done ? "Takrorlash" : "Darsni boshlash"}</button>`
@@ -1555,6 +1725,8 @@ document.addEventListener("click", e => {
     case "pickLang": S.lang = v; save(); closeSheet(); UI.letterGroup = 0; render(true); toast(L().label + " tanlandi"); break;
     case "sheetClose": closeSheet(); break;
     case "node": sfx("tap"); nodeSheet(v); break;
+    case "review": startReview(); break;
+    case "reviewItem": startReview(v); break;
     case "paywall": paywallSheet(); break;
     case "uiToggle": S.ui = S.ui === "en" ? "uz" : "en"; save(); location.reload(); break;
     case "buy": toast("Toʻlov hali ulanmagan. Google Play ulangach ishlaydi"); break;
@@ -1581,9 +1753,9 @@ document.addEventListener("click", e => {
       const li = st.items[+a.slice(1)], ri = st.right[+b.slice(1)];
       LS.mSel = null;
       if (li.m === ri.m) {
-        LS.mDone.push(a, b); sfx("match");
+        LS.mDone.push(a, b); recordResult(li, true, "match"); sfx("match");
         if (LS.mDone.length === st.items.length * 2) { LS.answered++; LS.checked = { ok: true, praise: pick(PRAISE) }; sfx("good"); }
-      } else { LS.mBad = [a, b]; LS.mistakes++; sfx("bad"); }
+      } else { LS.mBad = [a, b]; LS.mistakes++; recordResult(li, false, "match"); sfx("bad"); }
       renderLesson();
       break;
     }
